@@ -19,12 +19,13 @@ describe("AutosuggestInput", () => {
     render(<AutosuggestInput />);
 
     expect(screen.getByRole("status")).toHaveTextContent("Loading suggestions");
-    expect(await screen.findByText("Mumbai")).toBeInTheDocument();
-    expect(screen.getByText("Bom Jesus Da Lapa")).toBeInTheDocument();
+    expect(await screen.findAllByText("Berlin")).toHaveLength(2);
+    expect(screen.getByText(/Germany/)).toBeInTheDocument();
+    expect(screen.getByText(/United States/)).toBeInTheDocument();
   });
 
   it("renders an empty state for the empty-list scenario", async () => {
-    render(<AutosuggestInput scenario="empty-list-airports" />);
+    render(<AutosuggestInput scenario="empty-list-results" />);
 
     expect(await screen.findByText("No suggestions found.")).toBeInTheDocument();
   });
@@ -51,14 +52,14 @@ describe("AutosuggestInput", () => {
     render(<AutosuggestInput scenario="retry-succeeds" />);
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "The suggestion service failed. Please retry.",
+      "The geocoding service failed. Please retry.",
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
 
     await waitFor(() => {
       expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-      expect(screen.getByText("Mumbai")).toBeInTheDocument();
+      expect(screen.getAllByText("Berlin")).toHaveLength(2);
     });
   });
 });

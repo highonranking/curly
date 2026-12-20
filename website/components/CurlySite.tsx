@@ -66,7 +66,7 @@ export default function CurlySite() {
           <div className="pipeline-panel">
             <WorkflowCard number="01" command="generate" description="curl + JSON fixtures become typed unions, MSW handlers, and agent context." receipt={"$ curly generate request.curl --response response.json\n→ scenarios.json · types.ts · handlers.ts · agent-context.md"} />
             <WorkflowCard number="02" command="import" description="HAR traffic is filtered, grouped, deduplicated, and scrubbed into one contract." receipt={"$ curly import network.har --include \"/api/\" --output .api-scenarios\n→ static assets skipped · identical variants deduplicated"} />
-            <WorkflowCard number="03" command="verify" description="Fresh responses meet the stored schema—or break CI with an exact diff." receipt={"$ curly verify scenarios.json response.json --strict\nBREAKING $.airports: required field was removed\nexit 1"} />
+            <WorkflowCard number="03" command="verify" description="Fresh responses meet the stored schema—or break CI with an exact diff." receipt={"$ curly verify scenarios.json response.json --strict\nBREAKING $.results: required field was removed\nexit 1"} />
             <WorkflowCard number="04" command="redaction" description="Sensitive headers, request bodies, queries, and responses never leave as raw fixture data." receipt={"authorization · cookie · set-cookie → [REDACTED]\npassword · token · api_key → {{PLACEHOLDER}}"} />
           </div>
         </Reveal>

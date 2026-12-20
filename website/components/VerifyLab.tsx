@@ -20,8 +20,8 @@ export function VerifyLab() {
     <div className="verify-lab" data-inspect="Schema drift simulator" data-inspect-name="Verify Lab">
       <div className="verify-controls">
         <span className="mono-label">MUTATE RESPONSE</span>
-        <Toggle checked={changes.remove} onChange={() => toggle("remove")} label="Remove required field (airports)" kind="breaking" />
-        <Toggle checked={changes.type} onChange={() => toggle("type")} label="Change field type (code: string → number)" kind="breaking" />
+        <Toggle checked={changes.remove} onChange={() => toggle("remove")} label="Remove required field (results)" kind="breaking" />
+        <Toggle checked={changes.type} onChange={() => toggle("type")} label="Change field type (latitude: number → string)" kind="breaking" />
         <Toggle checked={changes.add} onChange={() => toggle("add")} label="Add optional field (timezone)" kind="additive" />
         <div className="strict-rule" />
         <button type="button" className={`strict-toggle ${strict ? "on" : ""}`} onClick={() => setStrict((value) => !value)} aria-pressed={strict}>
@@ -36,9 +36,9 @@ export function VerifyLab() {
         </div>
         <pre>
           <span className="prompt">$</span> curly verify scenarios.json response.json{strict ? " --strict" : ""}{"\n\n"}
-          {!breaking && !additive ? <span>GET /nearby-service/autoSuggest: clean{"\n"}✓ No schema changes detected.</span> : null}
-          {changes.remove ? <span className="breaking">BREAKING $.airports: required field was removed{"\n"}</span> : null}
-          {changes.type ? <span className="breaking">BREAKING $.code: type changed from string to number{"\n"}</span> : null}
+          {!breaking && !additive ? <span>GET /v1/search: clean{"\n"}✓ No schema changes detected.</span> : null}
+          {changes.remove ? <span className="breaking">BREAKING $.results: required field was removed{"\n"}</span> : null}
+          {changes.type ? <span className="breaking">BREAKING $.results[].latitude: type changed from number to string{"\n"}</span> : null}
           {changes.add ? <span className="additive">ADDITIVE $.timezone: new field was added{"\n"}</span> : null}
           {breaking || additive ? <span className={exitCode === 1 ? "breaking" : "additive"}>{"\n"}Process exited with code {exitCode}{strict && additive && !breaking ? " (--strict promoted additive drift)" : ""}</span> : null}
         </pre>

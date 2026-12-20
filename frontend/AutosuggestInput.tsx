@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
-import type { GetNearbyServiceAutosuggestResponse } from "../.api-scenarios/types.js";
+import type { GetV1SearchResponse } from "../.api-scenarios/types.js";
 
 const AUTOSUGGEST_URL =
-  "https://www.yatra.com/nearby-service/autoSuggest";
+  "https://geocoding-api.open-meteo.com/v1/search";
 
 type RequestState =
   | { status: "idle" | "loading" }
-  | { status: "success"; response: GetNearbyServiceAutosuggestResponse }
+  | { status: "success"; response: GetV1SearchResponse }
   | { status: "error"; message: string; canRetry: boolean };
 
 export interface AutosuggestInputProps {
@@ -15,7 +15,7 @@ export interface AutosuggestInputProps {
 }
 
 export function AutosuggestInput({
-  initialQuery = "bom",
+  initialQuery = "Berlin",
   scenario,
 }: AutosuggestInputProps) {
   const [query, setQuery] = useState(initialQuery);
@@ -36,7 +36,10 @@ export function AutosuggestInput({
 
     setState({ status: "loading" });
     const url = new URL(AUTOSUGGEST_URL);
-    url.searchParams.set("key", normalizedQuery);
+    url.searchParams.set("name", normalizedQuery);
+    url.searchParams.set("count", "3");
+    url.searchParams.set("language", "en");
+    url.searchParams.set("format", "json");
     const headers = new Headers({ accept: "application/json" });
     if (scenario !== undefined) {
       headers.set("x-api-scenario", scenario);
@@ -56,7 +59,7 @@ export function AutosuggestInput({
           return;
         }
         const body =
-          (await response.json()) as GetNearbyServiceAutosuggestResponse;
+          (await response.json()) as GetV1SearchResponse;
         setState({ status: "success", response: body });
       },
       (error: unknown) => {
@@ -75,14 +78,14 @@ export function AutosuggestInput({
   }, [query, requestVersion, scenario]);
 
   return (
-    <section aria-label="Airport autosuggest">
-      <label htmlFor="airport-autosuggest">Search airports</label>
+    <section aria-label="Location autosuggest">
+      <label htmlFor="location-autosuggest">Search locations</label>
       <input
-        id="airport-autosuggest"
+        id="location-autosuggest"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         aria-autocomplete="list"
-        aria-controls="airport-suggestions"
+        aria-controls="location-suggestions"
       />
 
       <div aria-live="polite">
@@ -101,37 +104,21 @@ export function AutosuggestInput({
           </div>
         ) : null}
 
-        {state.status === "success" && state.response.airports.length === 0 ? (
+        {state.status === "success" && state.response.results.length === 0 ? (
           <p>No suggestions found.</p>
         ) : null}
 
-        {state.status === "success" && state.response.airports.length > 0 ? (
-          <ul id="airport-suggestions">
-            {state.response.airports.map((airport) => (
-              <li key={airport.esKey}>
-                <strong>{airport.city}</strong>, {airport.country}
-                <span> — {airport.alias ?? airport.flight[0]?.ac}</span>
+        {state.status === "success" && state.response.results.length > 0 ? (
+          <ul id="location-suggestions">
+            {state.response.results.map((location) => (
+              <li key={location.id}>
+                <strong>{location.name}</strong>, {location.country}
+                <span> — {location.admin1 ?? location.country_code}</span>
               </li>
             ))}
           </ul>
         ) : null}
       </div>
-
-      {state.status === "success" &&
-      state.response.nearbyAirports.length > 0 ? (
-        <aside aria-label="Nearby airports">
-          <h2>Nearby airports</h2>
-          <ul>
-            {state.response.nearbyAirports.flatMap((airport) =>
-              airport.flight.map((flight) => (
-                <li key={`${airport.esKey}-${flight.ac}`}>
-                  {flight.ct} ({flight.ac}) — {flight.dt} km
-                </li>
-              )),
-            )}
-          </ul>
-        </aside>
-      ) : null}
     </section>
   );
 }
@@ -144,7 +131,7 @@ function errorMessage(status: number): string {
     return "You are not authorized to search.";
   }
   if (status >= 500) {
-    return "The suggestion service failed. Please retry.";
+    return "The geocoding service failed. Please retry.";
   }
   return `Unable to load suggestions (${status}).`;
 }

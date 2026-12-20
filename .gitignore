@@ -3,3 +3,7 @@ dist/
 .api-scenarios/
 dist-tests/
 *.tgz
+frontend/*.js
+frontend/*.d.ts
+frontend/*.js.map
+frontend/*.d.ts.map

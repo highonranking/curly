@@ -1,0 +1,2 @@
+curl 'https://geocoding-api.open-meteo.com/v1/search?name=Berlin&count=3&language=en&format=json' \
+  -H 'accept: application/json'

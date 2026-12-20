@@ -4,29 +4,27 @@ import { Check, LoaderCircle, RotateCcw, Search, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { CodeBlock } from "./CodeBlock";
 
-const presets = ["Yatra autoSuggest (GET)", "Checkout Error (POST)", "HAR Export (Multi-endpoint)"] as const;
+const presets = ["Open-Meteo geocoding (GET)", "Checkout Error (POST)", "HAR Export (Multi-endpoint)"] as const;
 type Preset = (typeof presets)[number];
 type Output = "types.ts" | "handlers.ts" | "agent-context.md" | "coverage.json";
-type Scenario = "default" | "empty-list-airports" | "empty-list-nearbyAirports" | "unauthorized" | "bad-request" | "retry-succeeds";
+type Scenario = "default" | "empty-list-results" | "minimal-fields" | "unauthorized" | "bad-request" | "retry-succeeds";
 
 const output: Record<Preset, Record<Output, string>> = {
-  "Yatra autoSuggest (GET)": {
-    "types.ts": `export type GetNearbyServiceAutosuggestResponse = {
-  id: string;
-  key: string;
-  airports: Array<{
-    city: string;
+  "Open-Meteo geocoding (GET)": {
+    "types.ts": `export type GetV1SearchResponse = {
+  generationtime_ms: number;
+  results: Array<{
+    id: number;
+    name: string;
+    latitude: number;
+    longitude: number;
+    country_code: string;
+    timezone?: string;
     country: string;
-    esKey: string;
-    alias?: string;
-    flight: Array<{ ac: string; ct: string; cn: string }>;
-  }>;
-  nearbyAirports: Array<{
-    city: string;
-    flight: Array<{ ac: string; dt: number; isNearby: boolean }>;
+    admin1?: string;
   }>;
 };`,
-    "handlers.ts": `http.get("/nearby-service/autoSuggest", async ({ request }) => {
+    "handlers.ts": `http.get("https://geocoding-api.open-meteo.com/v1/search", async ({ request }) => {
   const scenario = request.headers.get("x-api-scenario")
     ?? new URL(request.url).searchParams.get("__scenario");
 
@@ -37,8 +35,8 @@ const output: Record<Preset, Record<Output, string>> = {
     "agent-context.md": `## Exact scenario IDs
 
 - \`default\`
-- \`empty-list-airports\`
-- \`empty-list-nearbyAirports\`
+- \`empty-list-results\`
+- \`minimal-fields\`
 - \`unauthorized\`
 - \`bad-request\`
 - \`retry-succeeds\`
@@ -120,19 +118,24 @@ Static assets and OPTIONS requests were excluded.`,
 };
 
 const inputs: Record<Preset, { request: string; fixture: string }> = {
-  "Yatra autoSuggest (GET)": {
-    request: `curl "https://www.yatra.com/nearby-service/autoSuggest?key=bom" \\
-  -H "accept: application/json" \\
-  -H "authorization: Bearer [REDACTED]"`,
+  "Open-Meteo geocoding (GET)": {
+    request: `curl "https://geocoding-api.open-meteo.com/v1/search?name=Berlin&count=3&language=en&format=json" \\
+  -H "accept: application/json"`,
     fixture: `{
-  "id": "908b…",
-  "key": "bom",
-  "airports": [
-    { "city": "Mumbai", "country": "India", "esKey": "bom" },
-    { "city": "Bom Jesus Da Lapa", "country": "Brazil" }
-  ],
-  "nearbyAirports": [
-    { "city": "Pune", "flight": [{ "dt": 121 }] }
+  "generationtime_ms": 0.6,
+  "results": [
+    {
+      "id": 2950159,
+      "name": "Berlin",
+      "country": "Germany",
+      "timezone": "Europe/Berlin"
+    },
+    {
+      "id": 5145847,
+      "name": "Berlin",
+      "country": "United States",
+      "timezone": "America/New_York"
+    }
   ]
 }`,
   },
@@ -204,14 +207,14 @@ export function Workbench() {
         </div>
       </div>
 
-      {preset === "Yatra autoSuggest (GET)" ? (
+      {preset === "Open-Meteo geocoding (GET)" ? (
         <div className="scenario-stage">
           <div>
             <span className="mono-label">SCENARIO STATE</span>
             <h3>Drive the response with the generated ID.</h3>
           </div>
-          <div className="scenario-pills" role="group" aria-label="Autosuggest scenarios">
-            {(["default", "empty-list-airports", "empty-list-nearbyAirports", "unauthorized", "bad-request", "retry-succeeds"] as Scenario[]).map((item) => (
+          <div className="scenario-pills" role="group" aria-label="Geocoding scenarios">
+            {(["default", "empty-list-results", "minimal-fields", "unauthorized", "bad-request", "retry-succeeds"] as Scenario[]).map((item) => (
               <button type="button" className={scenario === item ? "active" : ""} key={item} onClick={() => { setScenario(item); setRetryFailed(item === "retry-succeeds"); }}>
                 {item}
               </button>
@@ -232,19 +235,19 @@ function Preview({ scenario, retryFailed, onRetry }: { scenario: Scenario; retry
     return () => window.clearTimeout(timer);
   }, [scenario, retryFailed]);
 
-  const hasPrimary = scenario !== "empty-list-airports";
-  const hasNearby = scenario !== "empty-list-nearbyAirports";
+  const hasResults = scenario !== "empty-list-results";
+  const minimal = scenario === "minimal-fields";
   const error = scenario === "unauthorized" ? "401 · Authentication required" : scenario === "bad-request" ? "400 · Search request is invalid" : retryFailed ? "500 · Temporary failure" : null;
 
   return (
     <div className="preview">
       <div className="preview-top">
         <span className="mono-label">LIVE PREVIEW</span>
-        <span className="preview-route">GET /nearby-service/autoSuggest</span>
+        <span className="preview-route">GET https://geocoding-api.open-meteo.com/v1/search</span>
       </div>
       <div className="search-shell">
         <Search size={17} />
-        <span>bom</span>
+        <span>Berlin</span>
         <kbd>⌘ K</kbd>
       </div>
       <div className="preview-result" aria-live="polite">
@@ -254,11 +257,11 @@ function Preview({ scenario, retryFailed, onRetry }: { scenario: Scenario; retry
             <div><strong>{error}</strong><span>{scenario === "retry-succeeds" ? "Sequence step 1 of 2" : "No automatic retry"}</span></div>
             {scenario === "retry-succeeds" ? <button type="button" onClick={onRetry}><RotateCcw size={14} /> Retry</button> : null}
           </div>
-        ) : !hasPrimary ? <div className="empty-state">No primary airport suggestions found.</div> : (
+        ) : !hasResults ? <div className="empty-state">No location suggestions found.</div> : (
           <div className="result-list">
-            <div><i> </i><span><strong>Mumbai</strong><small>Chhatrapati Shivaji International · BOM</small></span><b>IN</b></div>
-            <div><i> </i><span><strong>Bom Jesus Da Lapa</strong><small>Bom Jesus Da Lapa · LAZ</small></span><b>BR</b></div>
-            {!hasNearby ? null : <div className="nearby-line"><Check size={14} /> 5 nearby airport variants available</div>}
+            <div><i> </i><span><strong>Berlin</strong><small>Land Berlin · 52.524° N, 13.411° E</small></span><b>DE</b></div>
+            {minimal ? null : <div><i> </i><span><strong>Berlin</strong><small>New Hampshire · 44.469° N, 71.185° W</small></span><b>US</b></div>}
+            <div className="nearby-line"><Check size={14} /> Open-Meteo public geocoding response</div>
           </div>
         )}
       </div>
