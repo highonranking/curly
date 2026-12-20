@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#08080a"/>
+  <path d="M48 48h1104v534H48z" fill="none" stroke="#302f2b"/>
+  <text x="80" y="110" fill="#c7ff3c" font-family="monospace" font-size="24" letter-spacing="4">CURLY / 0.1.0</text>
+  <text x="80" y="245" fill="#e8e5dd" font-family="serif" font-size="82">Turn real traffic into</text>
+  <text x="80" y="340" fill="#c7ff3c" font-family="serif" font-style="italic" font-size="82">deterministic contracts</text>
+  <text x="80" y="435" fill="#e8e5dd" font-family="serif" font-size="82">before mocks rot.</text>
+  <text x="80" y="545" fill="#8b8a86" font-family="monospace" font-size="23">ZERO LLM · GENERATE · IMPORT · VERIFY</text>
+</svg>
