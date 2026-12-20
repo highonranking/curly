@@ -1,0 +1,74 @@
+{
+  "name": "curly-api-scenarios",
+  "version": "0.1.0",
+  "description": "Deterministic API scenario, mock, and contract-drift tooling from curl and HAR captures",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "curly": "./dist/cli.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/highonranking/curly.git"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "build": "npm run clean && tsc -p tsconfig.json",
+    "postbuild": "node -e \"require('node:fs').chmodSync('dist/cli.js', 0o755)\"",
+    "test": "npm run clean:test && tsc -p tsconfig.test.json && node --test dist-tests/**/*.test.js",
+    "clean:test": "node -e \"require('node:fs').rmSync('dist-tests', { recursive: true, force: true })\"",
+    "test:frontend": "tsc -p tsconfig.frontend.json && vitest run",
+    "check": "npm run build && npm test",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "keywords": [
+    "api",
+    "curl",
+    "mock",
+    "msw",
+    "frontend",
+    "har",
+    "contract-testing",
+    "schema-drift",
+    "typescript"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "jsdom": "^31.3.0",
+    "msw": "^3.0.12",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "peerDependencies": {
+    "msw": "^3.0.0"
+  },
+  "peerDependenciesMeta": {
+    "msw": {
+      "optional": true
+    }
+  }
+}

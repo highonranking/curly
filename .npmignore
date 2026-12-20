@@ -1,0 +1,7 @@
+dist/**/*.test.*
+dist-tests/
+frontend/
+.api-scenarios/
+smoke-curls/
+examples/
+*.tgz

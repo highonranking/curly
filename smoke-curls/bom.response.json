@@ -1,0 +1,136 @@
+{
+    "id": "908be270-e9d4-4b16-b8cf-9ac2d8f978c2",
+    "key": "bom",
+    "airports": [
+        {
+            "country": "India",
+            "city": "Mumbai",
+            "esKey": "mumbai_india",
+            "hotel": {
+                "city": "Mumbai"
+            },
+            "alias": "Bumbay;Bumbai;BOM;Mumbi;Bombay",
+            "priority": 527831,
+            "type": "topPriority3Letter",
+            "flight": [
+                {
+                    "cc": "IN",
+                    "ct": "Mumbai",
+                    "ac": "BOM",
+                    "cn": "India",
+                    "priority": 527831,
+                    "an": "Chhatrapati Shivaji International"
+                },
+                {
+                    "cc": "IN",
+                    "ct": "Navi Mumbai",
+                    "ac": "NMI",
+                    "cn": "India",
+                    "priority": 0,
+                    "an": "Navi Mumbai International Airport"
+                }
+            ]
+        },
+        {
+            "country": "Brazil",
+            "city": "Bom Jesus Da Lapa",
+            "esKey": "bomjesusdalapa_brazil",
+            "hotel": {},
+            "priority": 12,
+            "type": "topPriority3Letter",
+            "flight": [
+                {
+                    "cc": "BR",
+                    "ct": "Bom Jesus Da Lapa",
+                    "ac": "LAZ",
+                    "cn": "Brazil",
+                    "priority": 12,
+                    "an": "Bom Jesus Da Lapa"
+                }
+            ]
+        },
+        {
+            "country": "Brazil",
+            "city": "Uberlandia",
+            "esKey": "uberlandia_brazil",
+            "hotel": {},
+            "priority": 17,
+            "type": "airportName",
+            "flight": [
+                {
+                    "cc": "BR",
+                    "ct": "Uberlandia",
+                    "ac": "UDI",
+                    "cn": "Brazil",
+                    "priority": 17,
+                    "an": "Ten Cel Av Cesar Bombonato"
+                }
+            ]
+        }
+    ],
+    "nearbyAirports": [
+        {
+            "country": "India",
+            "city": "Mumbai",
+            "esKey": "mumbai_india",
+            "hotel": {
+                "city": "Mumbai"
+            },
+            "alias": "Bumbay;Bumbai;BOM;Mumbi;Bombay",
+            "priority": 108643,
+            "type": "nearbyAirport",
+            "flight": [
+                {
+                    "cc": "IN",
+                    "dt": 121.0,
+                    "ct": "Pune",
+                    "ac": "PNQ",
+                    "isNearby": true,
+                    "cn": "India",
+                    "priority": 108643,
+                    "an": "Lohegaon"
+                },
+                {
+                    "cc": "IN",
+                    "dt": 138.0,
+                    "ct": "Nashik",
+                    "ac": "ISK",
+                    "isNearby": true,
+                    "cn": "India",
+                    "priority": 954,
+                    "an": "Ozar Airport"
+                },
+                {
+                    "cc": "IN",
+                    "dt": 151.0,
+                    "ct": "Daman",
+                    "ac": "NMB",
+                    "isNearby": true,
+                    "cn": "India",
+                    "priority": 247,
+                    "an": "Daman Airport"
+                },
+                {
+                    "cc": "IN",
+                    "dt": 173.0,
+                    "ct": "Shirdi",
+                    "ac": "SAG",
+                    "isNearby": true,
+                    "cn": "India",
+                    "priority": 0,
+                    "an": "Shirdi Airport"
+                },
+                {
+                    "cc": "IN",
+                    "dt": 227.0,
+                    "ct": "Surat",
+                    "ac": "STV",
+                    "isNearby": true,
+                    "cn": "India",
+                    "priority": 15057,
+                    "an": "Surat"
+                }
+            ]
+        }
+    ]
+}

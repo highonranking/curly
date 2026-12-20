@@ -1,0 +1,5 @@
+curl --request POST \
+  'https://api.example.test/orders?source=web&token=replace-with-test-token' \
+  --header 'Authorization: Bearer replace-with-test-token' \
+  --header 'Content-Type: application/json' \
+  --data '{"customerId":"customer-123","items":[{"sku":"SKU-1","quantity":2}]}'

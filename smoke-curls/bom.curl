@@ -1,0 +1,2 @@
+curl 'https://www.yatra.com/nearby-service/autoSuggest?key=bom' \
+  -H 'accept: application/json'
